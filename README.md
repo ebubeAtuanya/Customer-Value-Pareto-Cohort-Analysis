@@ -1,35 +1,13 @@
-## PROJECT NAME: PARETO AND COHORT RETENTION REPORT 
+# PROJECT NAME: PARETO AND COHORT RETENTION REPORT 
 **DATA SOURCE: KAGGLE(ONLINE RETAIL DATASET)**
 
 ## EXECUTIVE SUMMARY
+
 Management tracked overall company sales across its online retail catalog but lacked visibility into which customers drove that revenue,
 their purchase behavior and where churn risk was highest. A combined pareto and cohort revenue retention analysis revealed that the top 20% of
 registered buyers generate 77.17% of total revenue, driven by bulk ordering(372.86) and high repeat frequency rather than higher unit prices.
 Also, cohort tracking exposed a sharp behavioral divide, Top 20% buyers return after their first purchase and restock every other month then peak at Q4
 while bottom 80% drop 14.37% revenue retention on Average after their first order and behave largely as occasional seasonal buyers.
-
-## METHODOLOGY AND DATA NOTES
-**Data Cleaning & Segmentation ('MySQL 8.0')**
-
-**1.Guest Checkout Isolation:** Unregistered Customers 'Guests' transactions were isolated from customer tier so anonymous checkouts would not artificially
-   skew Pareto percentiles or cohort tracking,while remaining included in overall company revenue totals.
-
-**2.Pareto 80/20 Classification:** Used Common Table Expressions (CTEs) and 'NTILE(5)' window functions on
-   cumulative customer spend to segment registered buyers into Top 20% Customers and Bottom 80% Customers.
-  
-**3.Normalized Cohort Views:** Pre-aggregated monthly revenue retention views in SQL,partitioning Month-0 baselines by 'firstOrderDate' and 'segment(customer tier)'
-   so every segment starts cleanly at 100.0% in Month 0.
-
-**Data Modeling  (Power BI & DAX)**
-
-**1.Star Schema Design:** Built a clean one to many (1-*) lookup relationship linking 'Customer_Tiers' to 'Fact_Sales' with custom sort orders.
-
-**2.Outlier Protection ('HASONEVALUE'):** Engineered DAX guardrails on Average Order Value, Unit Per Transaction, Weighted Average Order
-   and Purchase Frequency to suppress misleading blended averages across extreme bulk orders until a single tier is chosen.
-
-**3.Partial-Month Transparency:** Documented the December 2011 data cutoff (Dec 9, 2011) and small late-stage cohort sample sizes 
-   (e.g., Dec 2010 has only 2 acquired VIPS on Month 0) to prevent false churn or expansion misinterpretations.
-
 
 ## DETAILED FINDINGS
 
@@ -128,6 +106,28 @@ Pareto analysis revealed that the segmented registered Top 20% of buyers generat
    **b.  Target Holiday Shoppers Before Q4:** Since bottom 80% behave like seasonal shoppers
          who only return at year end, run targeted email campaigns in November showcasing gift
          bundles to bring past one time buyers back.
+         
+## METHODOLOGY AND DATA NOTES
+**Data Cleaning & Segmentation ('MySQL 8.0')**
+
+**1.Guest Checkout Isolation:** Unregistered Customers 'Guests' transactions were isolated from customer tier so anonymous checkouts would not artificially
+   skew Pareto percentiles or cohort tracking,while remaining included in overall company revenue totals.
+
+**2.Pareto 80/20 Classification:** Used Common Table Expressions (CTEs) and 'NTILE(5)' window functions on
+   cumulative customer spend to segment registered buyers into Top 20% Customers and Bottom 80% Customers.
+  
+**3.Normalized Cohort Views:** Pre-aggregated monthly revenue retention views in SQL,partitioning Month-0 baselines by 'firstOrderDate' and 'segment(customer tier)'
+   so every segment starts cleanly at 100.0% in Month 0.
+
+**Data Modeling  (Power BI & DAX)**
+
+**1.Star Schema Design:** Built a clean one to many (1-*) lookup relationship linking 'Customer_Tiers' to 'Fact_Sales' with custom sort orders.
+
+**2.Outlier Protection ('HASONEVALUE'):** Engineered DAX guardrails on Average Order Value, Unit Per Transaction, Weighted Average Order
+   and Purchase Frequency to suppress misleading blended averages across extreme bulk orders until a single tier is chosen.
+
+**3.Partial-Month Transparency:** Documented the December 2011 data cutoff (Dec 9, 2011) and small late-stage cohort sample sizes 
+   (e.g., Dec 2010 has only 2 acquired VIPS on Month 0) to prevent false churn or expansion misinterpretations.
     
 ## LIMITATIONS
 
